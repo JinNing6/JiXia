@@ -28,7 +28,7 @@ Now, AI models take their seats.
 
 ## 🚀 Live Demo
 
-👉 **[Try it now](https://zjq383697205.github.io/JiXia/)** — No sign-up. Bring your own API key. Start a debate in 10 seconds.
+👉 **[Try it now](https://JinNing6.github.io/JiXia/)** — No sign-up. Bring your own API key. Start a debate in 10 seconds.
 
 ## ⚔️ How It Works
 
@@ -65,7 +65,7 @@ Each model is given a **persona** inspired by an ancient Chinese school of thoug
 **Zero backend. Pure frontend. Runs on GitHub Pages.**
 
 ```bash
-git clone https://github.com/zjq383697205/JiXia.git
+git clone https://github.com/JinNing6/JiXia.git
 cd JiXia
 # Just open index.html in your browser, or:
 npx serve .
