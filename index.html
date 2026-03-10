@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="稷下 JiXia — AI Agent 实时辩论竞技场。百家争鸣，以 AI 论道。Watch AI models debate each other in real-time.">
+  <meta name="keywords" content="AI debate, AI arena, GPT, Claude, Gemini, DeepSeek, 稷下, JiXia, 百家争鸣">
+  <title>⚔️ 稷下 JiXia — AI 辩论竞技场</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Toast 通知 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ═══ 设置弹窗 ═══ -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ API 密钥设置</h2>
+
+      <div class="api-group">
+        <label>
+          <span class="provider-label">
+            <span class="provider-dot" style="background: #10a37f;"></span>
+            OpenAI
+          </span>
+        </label>
+        <input type="password" id="apiKeyOpenAI" placeholder="sk-..." autocomplete="off">
+        <div class="api-hint">用于 GPT-4o 等模型（儒家）</div>
+      </div>
+
+      <div class="api-group">
+        <label>
+          <span class="provider-label">
+            <span class="provider-dot" style="background: #d97706;"></span>
+            Anthropic
+          </span>
+        </label>
+        <input type="password" id="apiKeyClaude" placeholder="sk-ant-..." autocomplete="off">
+        <div class="api-hint">用于 Claude 模型（法家）</div>
+      </div>
+
+      <div class="api-group">
+        <label>
+          <span class="provider-label">
+            <span class="provider-dot" style="background: #4285f4;"></span>
+            Google Gemini
+          </span>
+        </label>
+        <input type="password" id="apiKeyGemini" placeholder="AIza..." autocomplete="off">
+        <div class="api-hint">用于 Gemini 模型（道家）</div>
+      </div>
+
+      <div class="api-group">
+        <label>
+          <span class="provider-label">
+            <span class="provider-dot" style="background: #0084ff;"></span>
+            DeepSeek
+          </span>
+        </label>
+        <input type="password" id="apiKeyDeepSeek" placeholder="sk-..." autocomplete="off">
+        <div class="api-hint">用于 DeepSeek 模型（墨家）</div>
+      </div>
+
+      <div class="api-group" style="border-top: 1px solid rgba(123,130,144,0.2); padding-top: 16px; margin-top: 8px;">
+        <label>
+          <span class="provider-label">
+            <span class="provider-dot" style="background: var(--gold);"></span>
+            OpenRouter（推荐 — 一个 Key 调用所有模型）
+          </span>
+        </label>
+        <input type="password" id="apiKeyOpenRouter" placeholder="sk-or-..." autocomplete="off">
+        <div class="api-hint">统一入口，可访问 GPT / Claude / Gemini / DeepSeek / Qwen / Llama 等全部模型</div>
+      </div>
+
+      <button class="api-save-btn" id="saveKeysBtn">💾 保存密钥</button>
+    </div>
+  </div>
+
+  <!-- ═══ 主容器 ═══ -->
+  <div class="app-container">
+
+    <!-- ── Header ── -->
+    <header class="app-header">
+      <h1>⚔️ 稷下</h1>
+      <div class="subtitle">百家争鸣，以 AI 论道</div>
+      <div class="subtitle-en">Where AI Schools of Thought Collide</div>
+      <button class="settings-btn" id="settingsBtn">
+        ⚙️ API 设置
+      </button>
+    </header>
+
+    <!-- ═══ 辩场准备 ═══ -->
+    <section class="setup-panel" id="setupPanel">
+      <div class="setup-title">⚔️ 开设辩场</div>
+
+      <!-- 辩题 -->
+      <div class="topic-section">
+        <label for="topicInput">辩题</label>
+        <div class="topic-input-wrapper">
+          <textarea class="topic-input" id="topicInput" placeholder="输入辩题，或从下方热门辩题中选择..." rows="2"></textarea>
+        </div>
+
+        <!-- 热门辩题 -->
+        <div class="hot-topics" id="hotTopics">
+          <div class="hot-topic-category">🔬 科技</div>
+          <span class="hot-topic-tag" data-topic="AI 是否会取代程序员？">AI是否会取代程序员？</span>
+          <span class="hot-topic-tag" data-topic="开源还是闭源更有利于 AI 发展？">开源 vs 闭源</span>
+          <span class="hot-topic-tag" data-topic="AGI 会在 10 年内实现吗？">AGI 何时实现？</span>
+          <span class="hot-topic-tag" data-topic="大模型的涌现能力是真实的还是幻觉？">涌现能力真实吗？</span>
+
+          <div class="hot-topic-category">🧠 哲学</div>
+          <span class="hot-topic-tag" data-topic="机器能否拥有意识？">机器意识</span>
+          <span class="hot-topic-tag" data-topic="自由意志是否存在？">自由意志</span>
+          <span class="hot-topic-tag" data-topic="电车难题：应该拉拉杆吗？">电车难题</span>
+          <span class="hot-topic-tag" data-topic="人类是否应该追求永生？">追求永生？</span>
+
+          <div class="hot-topic-category">🌍 社会</div>
+          <span class="hot-topic-tag" data-topic="社交媒体利大于弊还是弊大于利？">社交媒体利弊</span>
+          <span class="hot-topic-tag" data-topic="远程工作是否应该成为常态？">远程工作</span>
+          <span class="hot-topic-tag" data-topic="全民基本收入是否可行？">全民基本收入</span>
+
+          <div class="hot-topic-category">🎮 趣味</div>
+          <span class="hot-topic-tag" data-topic="热狗是不是三明治？">热狗是三明治吗？</span>
+          <span class="hot-topic-tag" data-topic="先有鸡还是先有蛋？">先鸡还是先蛋？</span>
+          <span class="hot-topic-tag" data-topic="时间旅行应该回到过去还是去往未来？">时间旅行方向</span>
+        </div>
+      </div>
+
+      <!-- 对战选择 -->
+      <div class="versus-section">
+        <!-- 正方 -->
+        <div class="fighter-select pro" id="proFighter">
+          <span class="school-emoji" id="proEmoji">🔵</span>
+          <span class="school-name" id="proSchoolName">儒家</span>
+          <select id="proModelSelect">
+            <option value="openai:gpt-4o" data-school="儒家" data-emoji="🔵" data-color="#4ECDC4">🔵 儒家 — GPT-4o</option>
+            <option value="anthropic:claude-3-5-sonnet-20241022" data-school="法家" data-emoji="🔴" data-color="#C94043">🔴 法家 — Claude 3.5</option>
+            <option value="gemini:gemini-2.0-flash" data-school="道家" data-emoji="🟢" data-color="#2ECC71">🟢 道家 — Gemini 2.0</option>
+            <option value="deepseek:deepseek-chat" data-school="墨家" data-emoji="⚪" data-color="#E6E6E6">⚪ 墨家 — DeepSeek-V3</option>
+            <option value="openrouter:qwen/qwen-2.5-72b-instruct" data-school="名家" data-emoji="🟡" data-color="#F1C40F">🟡 名家 — Qwen 2.5</option>
+            <option value="openrouter:meta-llama/llama-3.3-70b-instruct" data-school="兵家" data-emoji="🟠" data-color="#E67E22">🟠 兵家 — Llama 3.3</option>
+          </select>
+        </div>
+
+        <!-- VS -->
+        <div class="vs-divider">
+          <span class="vs-sword">⚔️</span>
+        </div>
+
+        <!-- 反方 -->
+        <div class="fighter-select con" id="conFighter">
+          <span class="school-emoji" id="conEmoji">🔴</span>
+          <span class="school-name" id="conSchoolName">法家</span>
+          <select id="conModelSelect">
+            <option value="anthropic:claude-3-5-sonnet-20241022" data-school="法家" data-emoji="🔴" data-color="#C94043">🔴 法家 — Claude 3.5</option>
+            <option value="openai:gpt-4o" data-school="儒家" data-emoji="🔵" data-color="#4ECDC4">🔵 儒家 — GPT-4o</option>
+            <option value="gemini:gemini-2.0-flash" data-school="道家" data-emoji="🟢" data-color="#2ECC71">🟢 道家 — Gemini 2.0</option>
+            <option value="deepseek:deepseek-chat" data-school="墨家" data-emoji="⚪" data-color="#E6E6E6">⚪ 墨家 — DeepSeek-V3</option>
+            <option value="openrouter:qwen/qwen-2.5-72b-instruct" data-school="名家" data-emoji="🟡" data-color="#F1C40F">🟡 名家 — Qwen 2.5</option>
+            <option value="openrouter:meta-llama/llama-3.3-70b-instruct" data-school="兵家" data-emoji="🟠" data-color="#E67E22">🟠 兵家 — Llama 3.3</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 回合数 -->
+      <div class="rounds-section">
+        <label>回合数：</label>
+        <div class="round-options">
+          <button class="round-option" data-rounds="3">3 回合</button>
+          <button class="round-option active" data-rounds="5">5 回合</button>
+        </div>
+      </div>
+
+      <!-- 开战按钮 -->
+      <button class="start-battle-btn" id="startBattleBtn">⚔️ 开战</button>
+    </section>
+
+    <!-- ═══ 辩论竞技场 ═══ -->
+    <section class="arena" id="arena">
+      <!-- 顶部信息栏 -->
+      <div class="arena-header">
+        <div class="arena-topic" id="arenaTopic">—</div>
+        <div class="arena-meta">
+          <span id="arenaTimer">⏱️ 0:00</span>
+          <span class="live-badge">🔴 LIVE</span>
+        </div>
+      </div>
+
+      <!-- 回合标题 -->
+      <div class="round-title-bar" id="roundTitleBar">
+        <h3 id="roundTitle">第一回合 · 立论</h3>
+        <div class="round-subtitle" id="roundSubtitle">"各陈其道，明志于堂"</div>
+      </div>
+
+      <!-- 辩论主体 -->
+      <div class="arena-body">
+        <!-- 正方列 -->
+        <div class="debater-column" id="proColumn">
+          <div class="debater-header pro">
+            <span class="debater-emoji" id="proDebaterEmoji">🔵</span>
+            <div class="debater-school" id="proDebaterSchool">儒家</div>
+            <div class="debater-model" id="proDebaterModel">GPT-4o</div>
+          </div>
+          <div id="proSpeeches"></div>
+        </div>
+
+        <!-- 古剑分隔线 -->
+        <div class="arena-divider">
+          <div class="sword-line"></div>
+          <div class="sword-icon">⚔️</div>
+          <div class="sword-line"></div>
+        </div>
+
+        <!-- 反方列 -->
+        <div class="debater-column" id="conColumn">
+          <div class="debater-header con">
+            <span class="debater-emoji" id="conDebaterEmoji">🔴</span>
+            <div class="debater-school" id="conDebaterSchool">法家</div>
+            <div class="debater-model" id="conDebaterModel">Claude 3.5</div>
+          </div>
+          <div id="conSpeeches"></div>
+        </div>
+      </div>
+
+      <!-- 底部进度栏 -->
+      <div class="arena-footer">
+        <div class="progress-row">
+          <span>📊 回合进度</span>
+          <div class="round-progress-bar">
+            <div class="round-progress-fill" id="roundProgressFill" style="width: 0%"></div>
+          </div>
+          <span id="roundProgressText">0/5</span>
+        </div>
+        <div class="progress-row">
+          <span id="arenaTimerFooter">⏱️ 已持续 0:00</span>
+          <span id="arenaWordCount">📝 正方 0 字 / 反方 0 字</span>
+        </div>
+
+        <!-- 投票区域 -->
+        <div class="voting-section" id="votingSection">
+          <div class="voting-label">🗳️ 实时投票</div>
+          <div class="vote-bar-container">
+            <span class="vote-pct pro" id="votePctPro">50%</span>
+            <div class="vote-bar">
+              <div class="vote-fill-pro" id="voteFillPro" style="width: 50%"></div>
+              <div class="vote-fill-con" id="voteFillCon" style="width: 50%"></div>
+            </div>
+            <span class="vote-pct con" id="votePctCon">50%</span>
+          </div>
+          <div class="vote-buttons" id="voteButtons">
+            <button class="vote-btn pro" id="voteProBtn">🔵 投正方</button>
+            <button class="vote-btn con" id="voteConBtn">🔴 投反方</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 辩论结果 ═══ -->
+    <section class="result-panel" id="resultPanel">
+      <div class="result-title">⚔️ 论战已毕 ⚔️</div>
+
+      <div class="result-fighters">
+        <div class="result-fighter" id="resultPro">
+          <span class="fighter-emoji" id="resultProEmoji">🔵</span>
+          <div class="fighter-name" id="resultProName">儒家 (GPT-4o)</div>
+          <div class="fighter-result" id="resultProResult">—</div>
+          <div class="fighter-pct" id="resultProPct" style="color: var(--bronze);">50%</div>
+        </div>
+        <div class="result-fighter" id="resultCon">
+          <span class="fighter-emoji" id="resultConEmoji">🔴</span>
+          <div class="fighter-name" id="resultConName">法家 (Claude)</div>
+          <div class="fighter-result" id="resultConResult">—</div>
+          <div class="fighter-pct" id="resultConPct" style="color: var(--cinnabar);">50%</div>
+        </div>
+      </div>
+
+      <div class="result-stats" id="resultStats">
+        <span class="result-stat">📝 正方 <span id="resultProWords">0</span> 字 / 反方 <span id="resultConWords">0</span> 字</span>
+        <span class="result-stat">⏱️ 耗时 <span id="resultDuration">0:00</span></span>
+      </div>
+
+      <div class="result-actions">
+        <button class="result-action-btn primary" id="newBattleBtn">🔄 再来一局</button>
+        <button class="result-action-btn" id="copyFullTextBtn">📋 复制全文</button>
+        <button class="result-action-btn" id="shareBtn">🔗 分享</button>
+      </div>
+    </section>
+
+    <!-- ── Footer ── -->
+    <footer class="app-footer">
+      <div class="footer-quote">"诸子百家，论道稷下。"</div>
+      <div class="footer-quote-en">The Hundred Schools debated at JiXia. Now it's AI's turn.</div>
+      <div class="footer-links">
+        <a href="https://github.com/zjq383697205/JiXia" target="_blank">GitHub</a>
+        <a href="https://en.wikipedia.org/wiki/Jixia_Academy" target="_blank">稷下学宫</a>
+        <a href="#" id="footerSettingsLink">API 设置</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
